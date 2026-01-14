@@ -1,0 +1,48 @@
+{
+  "id": "18d1234567890abc",
+  "threadId": "18d1234567890abc",
+  "labelIds": ["INBOX", "IMPORTANT"],
+  "snippet": "This is a preview of the email content that appears in search results...",
+  "internalDate": "1704067200000",
+  "payload": {
+    "partId": "",
+    "mimeType": "multipart/alternative",
+    "filename": "",
+    "headers": [
+      { "name": "Date", "value": "Mon, 01 Jan 2024 00:00:00 -0800" },
+      { "name": "From", "value": "Alice Smith <alice@example.com>" },
+      { "name": "To", "value": "bob@example.com, charlie@example.com" },
+      { "name": "Cc", "value": "dave@example.com" },
+      { "name": "Subject", "value": "Test Email Subject" },
+      { "name": "Message-ID", "value": "<unique-message-id@example.com>" }
+    ],
+    "body": { "size": 0 },
+    "parts": [
+      {
+        "partId": "0",
+        "mimeType": "text/plain",
+        "filename": "",
+        "headers": [
+          { "name": "Content-Type", "value": "text/plain; charset=\"UTF-8\"" }
+        ],
+        "body": {
+          "size": 45,
+          "data": "VGhpcyBpcyB0aGUgcGxhaW4gdGV4dCBib2R5IG9mIHRoZSBlbWFpbC4="
+        }
+      },
+      {
+        "partId": "1",
+        "mimeType": "text/html",
+        "filename": "",
+        "headers": [
+          { "name": "Content-Type", "value": "text/html; charset=\"UTF-8\"" }
+        ],
+        "body": {
+          "size": 80,
+          "data": "PGh0bWw-PGJvZHk-PHA-VGhpcyBpcyB0aGUgPGI-SFRNTDwvYj4gYm9keSBvZiB0aGUgZW1haWwuPC9wPjwvYm9keT48L2h0bWw-"
+        }
+      }
+    ]
+  },
+  "sizeEstimate": 2500
+}

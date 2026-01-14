@@ -1,0 +1,13 @@
+{
+  "messages": [
+    {
+      "id": "18d1234567890abc",
+      "threadId": "18d1234567890abc"
+    },
+    {
+      "id": "18d0987654321def",
+      "threadId": "18d0987654321def"
+    }
+  ],
+  "resultSizeEstimate": 2
+}

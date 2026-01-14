@@ -1,0 +1,47 @@
+{
+  "id": "18d0987654321def",
+  "threadId": "18d0987654321def",
+  "labelIds": ["INBOX"],
+  "snippet": "Here is the document you requested...",
+  "internalDate": "1704153600000",
+  "payload": {
+    "partId": "",
+    "mimeType": "multipart/mixed",
+    "filename": "",
+    "headers": [
+      { "name": "Date", "value": "Tue, 02 Jan 2024 00:00:00 -0800" },
+      { "name": "From", "value": "Bob Jones <bob@example.com>" },
+      { "name": "To", "value": "alice@example.com" },
+      { "name": "Subject", "value": "Document Attached" }
+    ],
+    "body": { "size": 0 },
+    "parts": [
+      {
+        "partId": "0",
+        "mimeType": "text/plain",
+        "filename": "",
+        "headers": [
+          { "name": "Content-Type", "value": "text/plain; charset=\"UTF-8\"" }
+        ],
+        "body": {
+          "size": 35,
+          "data": "SGVyZSBpcyB0aGUgZG9jdW1lbnQgeW91IHJlcXVlc3RlZC4="
+        }
+      },
+      {
+        "partId": "1",
+        "mimeType": "application/pdf",
+        "filename": "document.pdf",
+        "headers": [
+          { "name": "Content-Type", "value": "application/pdf; name=\"document.pdf\"" },
+          { "name": "Content-Disposition", "value": "attachment; filename=\"document.pdf\"" }
+        ],
+        "body": {
+          "attachmentId": "attachment-id-123",
+          "size": 102400
+        }
+      }
+    ]
+  },
+  "sizeEstimate": 105000
+}

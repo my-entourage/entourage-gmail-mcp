@@ -1,0 +1,39 @@
+{
+  "labels": [
+    {
+      "id": "INBOX",
+      "name": "INBOX",
+      "type": "system",
+      "messagesTotal": 1250,
+      "messagesUnread": 42
+    },
+    {
+      "id": "SENT",
+      "name": "SENT",
+      "type": "system",
+      "messagesTotal": 500,
+      "messagesUnread": 0
+    },
+    {
+      "id": "IMPORTANT",
+      "name": "IMPORTANT",
+      "type": "system",
+      "messagesTotal": 300,
+      "messagesUnread": 10
+    },
+    {
+      "id": "Label_1",
+      "name": "Work",
+      "type": "user",
+      "messagesTotal": 200,
+      "messagesUnread": 5
+    },
+    {
+      "id": "Label_2",
+      "name": "Personal",
+      "type": "user",
+      "messagesTotal": 150,
+      "messagesUnread": 3
+    }
+  ]
+}

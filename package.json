@@ -1,0 +1,38 @@
+{
+  "name": "entourage-gmail-mcp",
+  "version": "1.0.0",
+  "description": "Privacy-first Gmail MCP server for Entourage",
+  "type": "module",
+  "main": "dist/index.js",
+  "bin": {
+    "entourage-gmail-mcp": "./dist/cli.js"
+  },
+  "scripts": {
+    "build": "tsc",
+    "start": "node dist/index.js",
+    "auth": "node dist/cli.js auth",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.0.0",
+    "googleapis": "^140.0.0",
+    "zod": "^3.25.0"
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "typescript": "^5.0.0",
+    "vitest": "^2.0.0"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": [
+    "mcp",
+    "gmail",
+    "email",
+    "claude",
+    "anthropic"
+  ],
+  "license": "MIT"
+}
