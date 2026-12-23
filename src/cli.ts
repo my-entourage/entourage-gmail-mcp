@@ -4,6 +4,8 @@ import { createServer } from 'http';
 import { parse as parseUrl } from 'url';
 import { existsSync, readFileSync } from 'fs';
 import {
+  CALLBACK_PATH,
+  CALLBACK_PORT,
   createOAuth2Client,
   generateAuthUrl,
   exchangeCodeForToken,
@@ -56,7 +58,7 @@ async function handleAuth() {
       try {
         const urlParts = parseUrl(req.url || '', true);
 
-        if (urlParts.pathname === '/oauth2callback') {
+        if (urlParts.pathname === CALLBACK_PATH) {
           const code = urlParts.query.code as string;
 
           if (code) {
@@ -82,8 +84,10 @@ async function handleAuth() {
               process.exit(0);
             }, 1000);
           } else {
+            const reason = urlParts.query.error || 'no authorization code';
+            console.error(`Google did not grant access: ${reason}`);
             res.writeHead(400, { 'Content-Type': 'text/plain' });
-            res.end('Authorization code not found');
+            res.end('Access was not granted. See the terminal for the reason.');
           }
         } else {
           res.writeHead(404, { 'Content-Type': 'text/plain' });
@@ -98,14 +102,14 @@ async function handleAuth() {
       }
     });
 
-    server.listen(3000, () => {
-      console.log('Local server started on http://localhost:3000');
+    server.listen(CALLBACK_PORT, () => {
+      console.log(`Local server started on http://localhost:${CALLBACK_PORT}`);
     });
 
     // Handle server errors
     server.on('error', (err: NodeJS.ErrnoException) => {
       if (err.code === 'EADDRINUSE') {
-        console.error('Error: Port 3000 is already in use.');
+        console.error(`Error: Port ${CALLBACK_PORT} is already in use.`);
         console.error('Please close any other applications using this port and try again.');
       } else {
         console.error('Server error:', err.message);
