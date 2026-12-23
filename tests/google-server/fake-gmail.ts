@@ -1,14 +1,24 @@
+import { readFileSync } from 'fs';
 import { createServer, type Server } from 'http';
 import type { AddressInfo } from 'net';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
 import { z } from 'zod';
 
+// The two read tools exactly as Google lists them (copied 2026-12-23, descriptions removed).
+const GOOGLE_TOOLS: { name: string }[] = JSON.parse(
+  readFileSync(new URL('./google-tools.json', import.meta.url), 'utf-8')
+);
+
 export interface FakeOptions {
   threads?: { id: string; body: string; attachments?: number }[];
   sentFrom?: string;
   withoutTools?: string[];
   searchError?: string;
+  sentError?: string;
+  readError?: { id: string; text: string };
+  rawRead?: string;
+  omitted?: { reason: string; omittedCount: number }[];
   refuse?: { status: number; at: 'tools/list' | 'tools/call' };
   structured?: boolean;
   wrongThread?: boolean;
@@ -38,14 +48,24 @@ export async function startFakeGmail(options: FakeOptions = {}) {
             return { isError: true, content: [{ type: 'text', text: options.searchError }] };
           }
           if (query === 'in:sent') {
+            if (options.sentError) {
+              return { isError: true, content: [{ type: 'text', text: options.sentError }] };
+            }
             return json({ threads: options.sentFrom ? [{ id: 's1', messages: [{ sender: options.sentFrom }] }] : [] });
           }
-          return json({ threads: threads.slice(0, pageSize).map(({ id }) => ({ id })) });
+          return json({
+            threads: threads.slice(0, pageSize).map(({ id }) => ({ id })),
+            ...(options.omitted && { omittedContent: { omittedReasonCounts: options.omitted } }),
+          });
         }
       );
     }
     if (include('get_thread')) {
       server.tool('get_thread', { threadId: z.string() }, async ({ threadId }) => {
+        if (options.readError?.id === threadId) {
+          return { isError: true, content: [{ type: 'text', text: options.readError.text }] };
+        }
+        if (options.rawRead) return { content: [{ type: 'text', text: options.rawRead }] };
         const found = threads.find(({ id }) => id === threadId)!;
         return json({
           id: options.wrongThread ? 'other' : found.id,
@@ -83,6 +103,12 @@ export async function startFakeGmail(options: FakeOptions = {}) {
           : { isError: true, content: [{ type: 'text', text: 'Request had invalid authentication credentials.' }] };
       res.writeHead(options.refuse.status, { 'content-type': 'application/json' });
       res.end(JSON.stringify({ jsonrpc: '2.0', id: body.id, result }));
+      return;
+    }
+    if (body?.method === 'tools/list') {
+      const tools = GOOGLE_TOOLS.filter(({ name }) => !options.withoutTools?.includes(name));
+      res.writeHead(200, { 'content-type': 'application/json' });
+      res.end(JSON.stringify({ jsonrpc: '2.0', id: body.id, result: { tools } }));
       return;
     }
     const server = buildServer();

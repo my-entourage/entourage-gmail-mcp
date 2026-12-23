@@ -1,0 +1,437 @@
+[
+ {
+  "name": "get_thread",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "messageFormat": {
+     "enum": [
+      "MESSAGE_FORMAT_UNSPECIFIED",
+      "MINIMAL",
+      "FULL_CONTENT",
+      "METADATA_ONLY",
+      "PLAIN_TEXT"
+     ],
+     "type": "string"
+    },
+    "threadId": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "threadId"
+   ]
+  },
+  "outputSchema": {
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string"
+    },
+    "messageCount": {
+     "format": "int32",
+     "readOnly": true,
+     "type": "integer"
+    },
+    "messages": {
+     "items": {
+      "$ref": "#/$defs/Message"
+     },
+     "type": "array"
+    },
+    "viewUrl": {
+     "readOnly": true,
+     "type": "string"
+    }
+   },
+   "$defs": {
+    "AddressDisplayName": {
+     "properties": {
+      "displayName": {
+       "readOnly": true,
+       "type": "string"
+      },
+      "emailAddress": {
+       "readOnly": true,
+       "type": "string"
+      }
+     },
+     "type": "object"
+    },
+    "AttachmentMetadata": {
+     "properties": {
+      "filename": {
+       "type": "string"
+      },
+      "id": {
+       "readOnly": true,
+       "type": "string"
+      },
+      "mimeType": {
+       "type": "string"
+      },
+      "partId": {
+       "readOnly": true,
+       "type": "string"
+      }
+     },
+     "type": "object"
+    },
+    "Message": {
+     "properties": {
+      "addressDisplayNames": {
+       "items": {
+        "$ref": "#/$defs/AddressDisplayName"
+       },
+       "readOnly": true,
+       "type": "array"
+      },
+      "attachmentIds": {
+       "items": {
+        "type": "string"
+       },
+       "readOnly": true,
+       "type": "array"
+      },
+      "attachments": {
+       "items": {
+        "$ref": "#/$defs/AttachmentMetadata"
+       },
+       "readOnly": true,
+       "type": "array"
+      },
+      "bccRecipients": {
+       "items": {
+        "type": "string"
+       },
+       "type": "array"
+      },
+      "ccRecipients": {
+       "items": {
+        "type": "string"
+       },
+       "type": "array"
+      },
+      "date": {
+       "type": "string"
+      },
+      "historyId": {
+       "readOnly": true,
+       "type": "string"
+      },
+      "htmlBody": {
+       "type": "string"
+      },
+      "id": {
+       "type": "string"
+      },
+      "internalDate": {
+       "readOnly": true,
+       "type": "string"
+      },
+      "labelIds": {
+       "items": {
+        "type": "string"
+       },
+       "type": "array"
+      },
+      "originalMessageId": {
+       "readOnly": true,
+       "type": "string"
+      },
+      "plaintextBody": {
+       "type": "string"
+      },
+      "raw": {
+       "type": "string"
+      },
+      "sender": {
+       "type": "string"
+      },
+      "sizeEstimate": {
+       "format": "int32",
+       "readOnly": true,
+       "type": "integer"
+      },
+      "snippet": {
+       "type": "string"
+      },
+      "subject": {
+       "type": "string"
+      },
+      "threadId": {
+       "readOnly": true,
+       "type": "string"
+      },
+      "toRecipients": {
+       "items": {
+        "type": "string"
+       },
+       "type": "array"
+      },
+      "viewUrl": {
+       "readOnly": true,
+       "type": "string"
+      }
+     },
+     "type": "object"
+    }
+   }
+  },
+  "annotations": {
+   "title": "Get email thread",
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false
+  }
+ },
+ {
+  "name": "search_threads",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "includeTrash": {
+     "type": "boolean"
+    },
+    "pageSize": {
+     "format": "int32",
+     "type": "integer"
+    },
+    "pageToken": {
+     "type": "string"
+    },
+    "query": {
+     "type": "string"
+    },
+    "view": {
+     "enum": [
+      "THREAD_VIEW_UNSPECIFIED",
+      "THREAD_VIEW_METADATA_ONLY",
+      "THREAD_VIEW_MINIMAL",
+      "THREAD_VIEW_IDS_ONLY",
+      "THREAD_VIEW_SUMMARY"
+     ],
+     "type": "string"
+    }
+   }
+  },
+  "outputSchema": {
+   "type": "object",
+   "properties": {
+    "nextPageToken": {
+     "type": "string"
+    },
+    "omittedContent": {
+     "$ref": "#/$defs/OmittedContentSummary"
+    },
+    "resultCountEstimate": {
+     "format": "int64",
+     "type": "string"
+    },
+    "threads": {
+     "items": {
+      "$ref": "#/$defs/Thread"
+     },
+     "type": "array"
+    }
+   },
+   "$defs": {
+    "AddressDisplayName": {
+     "properties": {
+      "displayName": {
+       "readOnly": true,
+       "type": "string"
+      },
+      "emailAddress": {
+       "readOnly": true,
+       "type": "string"
+      }
+     },
+     "type": "object"
+    },
+    "AttachmentMetadata": {
+     "properties": {
+      "filename": {
+       "type": "string"
+      },
+      "id": {
+       "readOnly": true,
+       "type": "string"
+      },
+      "mimeType": {
+       "type": "string"
+      },
+      "partId": {
+       "readOnly": true,
+       "type": "string"
+      }
+     },
+     "type": "object"
+    },
+    "Message": {
+     "properties": {
+      "addressDisplayNames": {
+       "items": {
+        "$ref": "#/$defs/AddressDisplayName"
+       },
+       "readOnly": true,
+       "type": "array"
+      },
+      "attachmentIds": {
+       "items": {
+        "type": "string"
+       },
+       "readOnly": true,
+       "type": "array"
+      },
+      "attachments": {
+       "items": {
+        "$ref": "#/$defs/AttachmentMetadata"
+       },
+       "readOnly": true,
+       "type": "array"
+      },
+      "bccRecipients": {
+       "items": {
+        "type": "string"
+       },
+       "type": "array"
+      },
+      "ccRecipients": {
+       "items": {
+        "type": "string"
+       },
+       "type": "array"
+      },
+      "date": {
+       "type": "string"
+      },
+      "historyId": {
+       "readOnly": true,
+       "type": "string"
+      },
+      "htmlBody": {
+       "type": "string"
+      },
+      "id": {
+       "type": "string"
+      },
+      "internalDate": {
+       "readOnly": true,
+       "type": "string"
+      },
+      "labelIds": {
+       "items": {
+        "type": "string"
+       },
+       "type": "array"
+      },
+      "originalMessageId": {
+       "readOnly": true,
+       "type": "string"
+      },
+      "plaintextBody": {
+       "type": "string"
+      },
+      "raw": {
+       "type": "string"
+      },
+      "sender": {
+       "type": "string"
+      },
+      "sizeEstimate": {
+       "format": "int32",
+       "readOnly": true,
+       "type": "integer"
+      },
+      "snippet": {
+       "type": "string"
+      },
+      "subject": {
+       "type": "string"
+      },
+      "threadId": {
+       "readOnly": true,
+       "type": "string"
+      },
+      "toRecipients": {
+       "items": {
+        "type": "string"
+       },
+       "type": "array"
+      },
+      "viewUrl": {
+       "readOnly": true,
+       "type": "string"
+      }
+     },
+     "type": "object"
+    },
+    "OmittedContentSummary": {
+     "properties": {
+      "omittedReasonCounts": {
+       "items": {
+        "$ref": "#/$defs/OmittedReasonCount"
+       },
+       "type": "array"
+      }
+     },
+     "type": "object"
+    },
+    "OmittedReasonCount": {
+     "properties": {
+      "omittedCount": {
+       "format": "int32",
+       "type": "integer"
+      },
+      "reason": {
+       "enum": [
+        "OMISSION_REASON_UNSPECIFIED",
+        "SPAM",
+        "CONFIDENTIAL",
+        "ENCRYPTED",
+        "SUSPICIOUS_SENDER",
+        "SUSPICIOUS_CONTENT",
+        "PROMPT_INJECTION_SUSPECTED",
+        "DATA_PROTECTION_POLICY"
+       ],
+       "type": "string"
+      }
+     },
+     "type": "object"
+    },
+    "Thread": {
+     "properties": {
+      "id": {
+       "type": "string"
+      },
+      "messageCount": {
+       "format": "int32",
+       "readOnly": true,
+       "type": "integer"
+      },
+      "messages": {
+       "items": {
+        "$ref": "#/$defs/Message"
+       },
+       "type": "array"
+      },
+      "viewUrl": {
+       "readOnly": true,
+       "type": "string"
+      }
+     },
+     "type": "object"
+    }
+   }
+  },
+  "annotations": {
+   "title": "Search email threads",
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false
+  }
+ }
+]

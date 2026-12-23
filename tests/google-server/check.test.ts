@@ -45,10 +45,61 @@ describe('checkGmailServer', () => {
     expect(failures(await run({ threads: [] })).map((r) => r.label)).toContain('Search inbox');
   });
 
-  it('fails when a thread comes back without any text', async () => {
+  it('fails when no thread has any text', async () => {
     const results = await run({ threads: [{ id: 't1', body: '' }] });
 
-    expect(failures(results).map((r) => r.label)).toContain('Read thread 1 of 1');
+    expect(failures(results).map((r) => r.label)).toEqual(['Message text']);
+  });
+
+  it('accepts an attachment-only email when other mail has text', async () => {
+    const results = await run({
+      threads: [
+        { id: 't1', body: '', attachments: 1 },
+        { id: 't2', body: 'hello' },
+      ],
+    });
+
+    expect(failures(results)).toEqual([]);
+  });
+
+  it('keeps going after a refused thread, without printing what it said', async () => {
+    const results = await run({ readError: { id: 't1', text: 'Permission denied: SECRET mail' } });
+
+    expect(failures(results).map((r) => r.label)).toEqual(['Read thread 1 of 2']);
+    expect(failures(results)[0].detail).toMatch(/refused.*permission/);
+    expect(results.find((r) => r.label === 'Read thread 2 of 2')?.status).toBe('pass');
+    expect(JSON.stringify(results)).not.toContain('SECRET');
+  });
+
+  it('describes a reply it cannot parse without printing it', async () => {
+    const results = await run({ rawRead: 'SECRET mail that is not JSON' });
+
+    expect(failures(results)[0].detail).toMatch(/unexpected reply.*text/i);
+    expect(JSON.stringify(results)).not.toContain('SECRET');
+  });
+
+  it('says how much mail Google held back', async () => {
+    const results = await run({ omitted: [{ reason: 'CONFIDENTIAL', omittedCount: 2 }] });
+
+    expect(results.find((r) => r.label === 'Held back')).toMatchObject({
+      status: 'info',
+      detail: expect.stringContaining('2 CONFIDENTIAL'),
+    });
+  });
+
+  it('does not fail when only the account type lookup fails', async () => {
+    const results = await run({ sentError: 'Quota exceeded' });
+
+    expect(failures(results)).toEqual([]);
+    expect(results.find((r) => r.label === 'Account type')?.status).toBe('info');
+  });
+
+  it('says when Google could not be reached', async () => {
+    fake = await startFakeGmail();
+    await fake.close();
+    const results = await checkGmailServer({ url: `${fake.base}/mcp/v1`, accessToken: 'x' });
+
+    expect(failures(results)[0].detail).toMatch(/could not reach.*ECONNREFUSED/i);
   });
 
   it('fails when the server returns a different thread', async () => {
@@ -64,7 +115,7 @@ describe('checkGmailServer', () => {
   it('shows the reason when a tool call is refused', async () => {
     const results = await run({ searchError: 'Quota exceeded' });
 
-    expect(failures(results)[0].detail).toContain('Quota exceeded');
+    expect(failures(results)[0].detail).toMatch(/search_threads was refused.*Quota exceeded/);
   });
 
   it('reads replies sent as structured content', async () => {
@@ -79,6 +130,7 @@ describe('checkGmailServer', () => {
 
     expect(failures(results)).toHaveLength(1);
     expect(failures(results)[0].detail).toContain('Use this client for an AI-powered agent');
+    expect(failures(results)[0].detail).toContain('Gmail API and the Gmail MCP API');
     expect(failures(results)[0].detail).not.toMatch(/NOISE|tools/);
   });
 

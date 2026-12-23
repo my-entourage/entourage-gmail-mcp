@@ -3,6 +3,8 @@ import { tmpdir } from 'os';
 import { join } from 'path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
+  CLIENT_PATH,
+  TOKEN_PATH,
   createClient,
   importClientFile,
   refreshAccess,
@@ -89,6 +91,21 @@ describe('sign-in', () => {
 });
 
 describe('files', () => {
+  it('keeps away from the files the older connector uses', () => {
+    expect([CLIENT_PATH, TOKEN_PATH].map((path) => path.split('/').pop())).toEqual([
+      'google-agent-client.json',
+      'google-agent-token.json',
+    ]);
+  });
+
+  it('never prints what is inside a broken client file', () => {
+    const path = join(dir, 'secret.txt');
+    writeFileSync(path, 'GOCSPX-fake');
+
+    expect(() => createClient(path)).toThrow(/not valid JSON/);
+    expect(() => createClient(path)).not.toThrow(/GOCSPX/);
+  });
+
   it('copies the downloaded client file for the current user only', () => {
     const target = join(dir, 'config', 'google-agent-client.json');
 
@@ -101,7 +118,7 @@ describe('files', () => {
   it('refuses a file that is not a Desktop client, and saves nothing', () => {
     const target = join(dir, 'google-agent-client.json');
 
-    expect(() => importClientFile(clientFile({ web: { client_id: 'id' } }), target)).toThrow(/Desktop/);
+    expect(() => importClientFile(clientFile({ web: { client_id: 'id' } }), target)).toThrow(/Desktop.*AI-powered agent/);
     expect(existsSync(target)).toBe(false);
   });
 
@@ -131,6 +148,6 @@ describe('refreshAccess', () => {
       throw new Error('invalid_grant');
     });
 
-    await expect(refreshAccess(client, { refresh_token: 'r' })).rejects.toThrow(/--sign-in/);
+    await expect(refreshAccess(client, { refresh_token: 'r' })).rejects.toThrow('npm run google-check -- --sign-in');
   });
 });
