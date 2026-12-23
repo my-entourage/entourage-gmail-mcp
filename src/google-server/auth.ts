@@ -23,11 +23,21 @@ function writePrivate(path: string, value: unknown): void {
   chmodSync(path, 0o600); // covers a file that already existed
 }
 
+// Node's own JSON errors quote the file, which here would print a secret.
+function readJson(path: string) {
+  const text = readFileSync(path, 'utf-8');
+  try {
+    return JSON.parse(text);
+  } catch {
+    throw new Error(`${path} is not valid JSON.`);
+  }
+}
+
 function readClientFile(path: string) {
-  const file = JSON.parse(readFileSync(path, 'utf-8'));
+  const file = readJson(path);
   if (!file.installed?.client_id) {
     throw new Error(
-      'This is not a Desktop app client file. In Google Cloud Console, create a client of type "Desktop app" and download its JSON.'
+      'This is not a Desktop app client file. In Google Cloud Console, create a client of type "Desktop app" with "Use this client for an AI-powered agent" selected, and download its JSON.'
     );
   }
   return file;
@@ -47,7 +57,7 @@ export function saveTokens(tokens: Tokens, path = TOKEN_PATH): void {
 }
 
 export function loadTokens(path = TOKEN_PATH): Tokens | undefined {
-  return existsSync(path) ? JSON.parse(readFileSync(path, 'utf-8')) : undefined;
+  return existsSync(path) ? readJson(path) : undefined;
 }
 
 // Opens a one-time local address, sends the user to Google, and trades the
@@ -128,7 +138,7 @@ export async function refreshAccess(client: OAuth2Client, tokens: Tokens): Promi
     return credentials.access_token;
   } catch (error) {
     throw new Error(
-      `Google did not renew the sign-in (${(error as Error).message}). Run again with --sign-in.`
+      `Google did not renew the sign-in (${(error as Error).message}). If this keeps happening, run: npm run google-check -- --sign-in`
     );
   }
 }

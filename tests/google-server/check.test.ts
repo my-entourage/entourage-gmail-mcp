@@ -78,6 +78,13 @@ describe('checkGmailServer', () => {
     expect(JSON.stringify(results)).not.toContain('SECRET');
   });
 
+  it('does not print the body of a server error while reading mail', async () => {
+    const results = await run({ readCrash: 'Internal error near SECRET mail' });
+
+    expect(failures(results)[0].detail).toMatch(/error 500.*internal/);
+    expect(JSON.stringify(results)).not.toContain('SECRET');
+  });
+
   it('says how much mail Google held back', async () => {
     const results = await run({ omitted: [{ reason: 'CONFIDENTIAL', omittedCount: 2 }] });
 

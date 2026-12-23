@@ -18,6 +18,7 @@ export interface FakeOptions {
   sentError?: string;
   readError?: { id: string; text: string };
   rawRead?: string;
+  readCrash?: string;
   omitted?: { reason: string; omittedCount: number }[];
   refuse?: { status: number; at: 'tools/list' | 'tools/call' };
   structured?: boolean;
@@ -103,6 +104,11 @@ export async function startFakeGmail(options: FakeOptions = {}) {
           : { isError: true, content: [{ type: 'text', text: 'Request had invalid authentication credentials.' }] };
       res.writeHead(options.refuse.status, { 'content-type': 'application/json' });
       res.end(JSON.stringify({ jsonrpc: '2.0', id: body.id, result }));
+      return;
+    }
+    if (options.readCrash && body?.params?.name === 'get_thread') {
+      res.writeHead(500, { 'content-type': 'text/plain' });
+      res.end(options.readCrash);
       return;
     }
     if (body?.method === 'tools/list') {

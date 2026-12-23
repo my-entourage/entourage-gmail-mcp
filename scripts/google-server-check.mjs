@@ -21,14 +21,18 @@ import {
 } from '../dist/google-server/auth.js';
 import { checkGmailServer } from '../dist/google-server/check.js';
 
-// The main address, then Google's fallback for apps that cannot show its approval prompts.
-const ADDRESSES = ['https://gmailmcp.googleapis.com/mcp/v1', 'https://gmailmcp.googleapis.com/mcp/v1self'];
+const ADDRESSES = [
+  { name: 'Main address', url: 'https://gmailmcp.googleapis.com/mcp/v1' },
+  {
+    name: 'Fallback address (for apps that cannot show approval prompts; may leave out mail that needs approval)',
+    url: 'https://gmailmcp.googleapis.com/mcp/v1self',
+  },
+];
 
-let failed = 0;
 function report({ status, label, detail }) {
-  if (status === 'fail') failed += 1;
   console.log(`${status.toUpperCase()}  ${label}: ${detail}`);
 }
+let working = 0;
 
 try {
   const { values } = parseArgs({
@@ -60,12 +64,18 @@ try {
   const accessToken = await refreshAccess(client, tokens);
   report({ status: 'pass', label: 'Sign-in', detail: 'read-only access granted, and Google renewed it' });
 
-  for (const url of ADDRESSES) {
-    console.log(`\n${url}`);
-    for (const result of await checkGmailServer({ url, accessToken })) report(result);
+  const verdicts = [];
+  for (const { name, url } of ADDRESSES) {
+    console.log(`\n${name}\n${url}`);
+    const results = await checkGmailServer({ url, accessToken });
+    results.forEach(report);
+    const failed = results.filter((result) => result.status === 'fail').length;
+    if (!failed) working += 1;
+    verdicts.push(`${failed ? `NO, ${failed} check(s) failed` : 'YES'}  ${url}`);
   }
+  console.log(`\nMail readable through Google's own server?\n${verdicts.join('\n')}`);
 } catch (error) {
   report({ status: 'fail', label: 'Setup', detail: error.message });
 }
-console.log(failed ? `\n${failed} check(s) failed.` : "\nAll checks passed through Google's own Gmail server.");
-process.exit(failed ? 1 : 0);
+// One working address is enough for an app to read mail.
+process.exit(working ? 0 : 1);
