@@ -9,7 +9,8 @@ export interface FakeOptions {
   sentFrom?: string;
   withoutTools?: string[];
   searchError?: string;
-  status?: number;
+  refuse?: { status: number; at: 'tools/list' | 'tools/call' };
+  structured?: boolean;
   wrongThread?: boolean;
 }
 
@@ -23,9 +24,10 @@ export async function startFakeGmail(options: FakeOptions = {}) {
 
   function buildServer() {
     const server = new McpServer({ name: 'fake-gmail', version: '1.0.0' });
-    const json = (value: unknown) => ({
-      content: [{ type: 'text' as const, text: JSON.stringify(value) }],
-    });
+    const json = (value: object) =>
+      options.structured
+        ? { content: [], structuredContent: value as Record<string, unknown> }
+        : { content: [{ type: 'text' as const, text: JSON.stringify(value) }] };
     const include = (name: string) => !options.withoutTools?.includes(name);
     if (include('search_threads')) {
       server.tool(
@@ -72,9 +74,15 @@ export async function startFakeGmail(options: FakeOptions = {}) {
       tool: body?.params?.name,
       args: body?.params?.arguments,
     });
-    if (options.status) {
-      res.writeHead(options.status, { 'content-type': 'application/json' });
-      res.end(JSON.stringify({ error: { message: 'invalid token' } }));
+    if (options.refuse && body?.method === options.refuse.at) {
+      // Google's real refusals (seen 2026-12-23) are normal MCP replies sent with
+      // an error status: the whole tool list, or the reason as a tool result.
+      const result =
+        body.method === 'tools/list'
+          ? { tools: [{ name: 'create_draft', description: 'NOISE' }] }
+          : { isError: true, content: [{ type: 'text', text: 'Request had invalid authentication credentials.' }] };
+      res.writeHead(options.refuse.status, { 'content-type': 'application/json' });
+      res.end(JSON.stringify({ jsonrpc: '2.0', id: body.id, result }));
       return;
     }
     const server = buildServer();

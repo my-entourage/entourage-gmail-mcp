@@ -67,10 +67,25 @@ describe('checkGmailServer', () => {
     expect(failures(results)[0].detail).toContain('Quota exceeded');
   });
 
+  it('reads replies sent as structured content', async () => {
+    const results = await run({ structured: true });
+
+    expect(failures(results)).toEqual([]);
+    expect(results.filter((r) => r.label.startsWith('Read thread'))).toHaveLength(2);
+  });
+
   it('points at the agent setting when the sign-in is refused', async () => {
-    const results = await run({ status: 401 });
+    const results = await run({ refuse: { status: 401, at: 'tools/list' } });
 
     expect(failures(results)).toHaveLength(1);
     expect(failures(results)[0].detail).toContain('Use this client for an AI-powered agent');
+    expect(failures(results)[0].detail).not.toMatch(/NOISE|tools/);
+  });
+
+  it("passes on Google's own reason for a refusal when there is one", async () => {
+    const results = await run({ refuse: { status: 403, at: 'tools/call' } });
+
+    expect(failures(results)[0].detail).toContain('HTTP 403');
+    expect(failures(results)[0].detail).toContain('Request had invalid authentication credentials.');
   });
 });
