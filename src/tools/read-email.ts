@@ -124,7 +124,7 @@ function handleGmailError(error: unknown): ToolResponse<never> {
 
   if (err.code === 403) {
     return errorResponse(
-      'Gmail permission denied. Ensure the app has gmail.readonly permission. Try re-authenticating: entourage-gmail-mcp auth'
+      `Gmail permission denied. Ensure the app has gmail.readonly permission. Try re-authenticating: entourage-gmail-mcp auth. Google said: ${err.message || 'no details'}`
     );
   }
 

@@ -216,3 +216,23 @@ describe('gmail_list_labels', () => {
     });
   });
 });
+
+describe('gmail_list_labels permission errors', () => {
+  it("passes on Google's reason, such as a disabled Gmail API", async () => {
+    const reason = 'Gmail API has not been used in project 1 before or it is disabled.';
+    const client = {
+      users: {
+        labels: {
+          list: async () => {
+            throw Object.assign(new Error(reason), { code: 403 });
+          },
+        },
+      },
+    };
+
+    const result = await listLabelsWithClient({}, client);
+
+    expect(result.isError).toBe(true);
+    expect(result.content[0].text).toContain(reason);
+  });
+});
