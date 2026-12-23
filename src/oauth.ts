@@ -1,5 +1,5 @@
 import { google } from 'googleapis';
-import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'fs';
+import { chmodSync, readFileSync, writeFileSync, existsSync, mkdirSync } from 'fs';
 import { homedir } from 'os';
 import { join, dirname } from 'path';
 
@@ -7,6 +7,22 @@ const SCOPES = ['https://www.googleapis.com/auth/gmail.readonly'];
 const CONFIG_DIR = join(homedir(), '.entourage');
 const TOKEN_PATH = join(CONFIG_DIR, 'gmail-token.json');
 const CREDENTIALS_PATH = join(CONFIG_DIR, 'gmail-credentials.json');
+
+// Where the `auth` command listens for Google's reply.
+export const CALLBACK_PORT = 3000;
+export const CALLBACK_PATH = '/oauth2callback';
+const CALLBACK_URL = `http://localhost:${CALLBACK_PORT}${CALLBACK_PATH}`;
+
+// Desktop-app credentials always list the bare "http://localhost" (port 80),
+// but Google accepts any localhost port and path for them, so send the browser
+// to the address we listen on. Web apps must use their registered address.
+function resolveRedirectUri(credentials: {
+  installed?: object;
+  web?: { redirect_uris?: string[] };
+}): string {
+  if (credentials.installed) return CALLBACK_URL;
+  return credentials.web?.redirect_uris?.[0] || CALLBACK_URL;
+}
 
 export function getTokenPath(): string {
   return TOKEN_PATH;
@@ -38,12 +54,12 @@ export async function getAuthClient() {
     );
   }
 
-  const { client_id, client_secret, redirect_uris } = config;
+  const { client_id, client_secret } = config;
 
   const oauth2Client = new google.auth.OAuth2(
     client_id,
     client_secret,
-    redirect_uris?.[0] || 'http://localhost:3000/oauth2callback'
+    resolveRedirectUri(credentials)
   );
 
   if (existsSync(TOKEN_PATH)) {
@@ -62,7 +78,9 @@ export function saveToken(token: object): void {
   if (!existsSync(CONFIG_DIR)) {
     mkdirSync(CONFIG_DIR, { recursive: true });
   }
-  writeFileSync(TOKEN_PATH, JSON.stringify(token, null, 2));
+  // Owner-only: this token can read the mailbox. chmod covers an existing file.
+  writeFileSync(TOKEN_PATH, JSON.stringify(token, null, 2), { mode: 0o600 });
+  chmodSync(TOKEN_PATH, 0o600);
 }
 
 // OAuth2Client type
@@ -101,11 +119,11 @@ export function createOAuth2Client() {
     );
   }
 
-  const { client_id, client_secret, redirect_uris } = config;
+  const { client_id, client_secret } = config;
 
   return new google.auth.OAuth2(
     client_id,
     client_secret,
-    redirect_uris?.[0] || 'http://localhost:3000/oauth2callback'
+    resolveRedirectUri(credentials)
   );
 }

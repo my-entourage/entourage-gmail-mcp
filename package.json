@@ -12,7 +12,8 @@
     "start": "node dist/index.js",
     "auth": "node dist/cli.js auth",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "live-check": "npm run build --silent && node scripts/live-check.mjs"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.0.0",
